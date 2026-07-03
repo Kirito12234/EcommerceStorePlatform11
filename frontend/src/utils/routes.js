@@ -1,11 +1,15 @@
 export const protectedActionPaths = {
+  dashboard: '/dashboard',
   account: '/account',
   orders: '/orders',
   cancellations: '/cancellations',
+  'manage-orders': '/manage-orders',
   reviews: '/reviews',
   wishlist: '/wishlist',
   cart: '/cart',
   checkout: '/checkout',
+  'sell-product': '/sell-product',
+  'add-product': '/add-product',
 }
 
 export function getProtectedActionPath(actionKey) {
