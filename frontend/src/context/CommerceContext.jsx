@@ -1216,6 +1216,7 @@ function CommerceStore({ children, user }) {
   }
 
   const value = {
+    addProduct,
     addOrderToCart,
     addToCart,
     addToWishlist,
@@ -1230,6 +1231,7 @@ function CommerceStore({ children, user }) {
     clearCart,
     customProducts: apiProducts,
     discount,
+    deleteProduct,
     getProductBySlug,
     isInWishlist,
     moveAllWishlistToCart,
@@ -1242,6 +1244,7 @@ function CommerceStore({ children, user }) {
     shipping,
     subtotal,
     total,
+    updateProduct,
     updateCartQuantity,
     wishlistCount,
     wishlistProducts,
