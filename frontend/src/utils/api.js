@@ -42,3 +42,12 @@ export const apiRequest = async (path, options = {}) => {
 }
 
 export const apiBaseUrl = API_URL.replace(/\/api\/?$/, '')
+
+// Seller / admin order management helpers
+export const fetchSellerOrders = () => apiRequest('/orders/seller-orders')
+
+export const updateOrderStatus = (orderId, status) =>
+  apiRequest(`/orders/${orderId}/status`, {
+    method: 'PUT',
+    body: JSON.stringify({ status }),
+  })
