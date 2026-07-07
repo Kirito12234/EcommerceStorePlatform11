@@ -127,7 +127,20 @@ function Navbar() {
             <NavLink className={navLinkClassName} to="/about">
               About
             </NavLink>
-            {!isAuthenticated ? (
+            {isSeller ? (
+              <>
+                <NavLink
+                  className={navLinkClassName}
+                  state={dashboardNavigation.state}
+                  to={dashboardNavigation.to}
+                >
+                  Dashboard
+                </NavLink>
+                <NavLink className={navLinkClassName} to="/manage-orders">
+                  Manage Orders
+                </NavLink>
+              </>
+            ) : !isAuthenticated ? (
               <NavLink className={navLinkClassName} to="/signup">
                 Sign Up
               </NavLink>
