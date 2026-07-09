@@ -1,4 +1,4 @@
-import { Eye, Heart, Star } from 'lucide-react'
+import { Eye, Heart } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCommerce } from '../hooks/useCommerce.jsx'
@@ -6,6 +6,7 @@ import { useAuth } from '../hooks/useAuth.jsx'
 import { formatCurrency } from '../utils/formatters.js'
 import { getStorefrontNavigation } from '../utils/routes.js'
 import ProductVisual from './ProductVisual.jsx'
+import StarRating from './StarRating.jsx'
 
 function ProductCard({
   title,
@@ -189,16 +190,7 @@ function ProductCard({
         </div>
 
         <div className="mt-2 flex items-center gap-2 text-xs text-black/50">
-          <div className="flex items-center gap-1 text-[#ffad33]">
-            {Array.from({ length: 5 }, (_, index) => (
-              <Star
-                className="h-3.5 w-3.5"
-                fill={index < Math.round(rating) ? 'currentColor' : 'none'}
-                key={`${title}-${index}`}
-                strokeWidth={1.8}
-              />
-            ))}
-          </div>
+          <StarRating rating={rating} size="h-3.5 w-3.5" />
           <span>({reviews})</span>
         </div>
       </div>
