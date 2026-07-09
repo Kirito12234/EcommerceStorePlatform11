@@ -31,11 +31,13 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const message =
-      error?.response?.data?.message ||
-      error?.message ||
-      'Something went wrong. Please try again.'
-    toast.error(message)
+    if (!error?.config?.skipErrorToast) {
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        'Something went wrong. Please try again.'
+      toast.error(message)
+    }
     return Promise.reject(error)
   },
 )
@@ -73,5 +75,22 @@ export const getMyOrders = () =>
 
 export const updateOrderStatus = (id, status) =>
   api.put(`/orders/${id}/status`, { status }).then((res) => res.data)
+
+// ---------- Reviews & Ratings ----------
+export const getProductReviews = (productId) =>
+  api.get(`/reviews/${productId}`, { skipErrorToast: true }).then((res) => res.data)
+
+export const createReview = (productId, { rating, comment }) =>
+  api.post(`/reviews/${productId}`, { rating, comment }).then((res) => res.data)
+
+// ---------- Contact Support ----------
+export const submitContactMessage = (data) =>
+  api.post('/contact', data).then((res) => res.data)
+
+// ---------- User Profile ----------
+export const getProfile = () => api.get('/auth/profile').then((res) => res.data)
+
+export const updateProfile = (data) =>
+  api.put('/auth/profile', data).then((res) => res.data)
 
 export default api
