@@ -5,7 +5,6 @@ import {
   Plus,
   RefreshCcw,
   ShoppingCart,
-  Star,
   Truck,
 } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -13,6 +12,7 @@ import Footer from '../components/Footer.jsx'
 import Navbar from '../components/Navbar.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import ProductVisual from '../components/ProductVisual.jsx'
+import StarRating from '../components/StarRating.jsx'
 import { useCommerce } from '../hooks/useCommerce.jsx'
 import { useAuth } from '../hooks/useAuth.jsx'
 import { formatCurrency } from '../utils/formatters.js'
@@ -207,16 +207,7 @@ function ProductPageContent({ slug }) {
           <div>
             <h1 className="text-3xl font-semibold">{productTitle}</h1>
             <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
-              <div className="flex items-center gap-1 text-[#ffad33]">
-                {Array.from({ length: 5 }, (_, index) => (
-                  <Star
-                    className="h-4 w-4"
-                    fill={index < Math.round(rating) ? 'currentColor' : 'none'}
-                    key={`${productTitle}-${index}`}
-                    strokeWidth={1.8}
-                  />
-                ))}
-              </div>
+              <StarRating rating={rating} />
               <span className="text-black/50">({reviews} Reviews)</span>
               <span className="text-[#00ff66]">{product.stockLabel ?? 'In Stock'}</span>
             </div>
