@@ -11,6 +11,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Footer from '../components/Footer.jsx'
 import Navbar from '../components/Navbar.jsx'
 import ProductCard from '../components/ProductCard.jsx'
+import ProductReviews from '../components/ProductReviews.jsx'
 import ProductVisual from '../components/ProductVisual.jsx'
 import StarRating from '../components/StarRating.jsx'
 import { useCommerce } from '../hooks/useCommerce.jsx'
@@ -379,6 +380,8 @@ function ProductPageContent({ slug }) {
             </div>
           </div>
         </section>
+
+        <ProductReviews productId={product.id ?? product._id} />
 
         <section className="pt-20">
           <div className="flex items-center gap-4">
