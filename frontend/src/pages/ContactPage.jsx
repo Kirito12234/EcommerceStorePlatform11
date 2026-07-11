@@ -1,10 +1,11 @@
 import React from 'react'
+import toast from 'react-hot-toast'
 import { Mail, PhoneCall } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Footer from '../components/Footer.jsx'
 import Navbar from '../components/Navbar.jsx'
 import { useAuth } from '../hooks/useAuth.jsx'
-import { apiRequest } from '../utils/api.js'
+import { submitContactMessage } from '../api/api.js'
 
 const inputClassName = 'w-full bg-[#f5f5f5] px-4 py-4 text-sm text-black outline-none placeholder:text-black/35'
 const supportEmail = 'siddh7356@gmail.com'
@@ -51,11 +52,9 @@ function ContactPage() {
     }
 
     try {
-      await apiRequest('/contact', {
-        method: 'POST',
-        body: JSON.stringify(notification),
-      })
-    } catch (submitError) {
+      await submitContactMessage(notification)
+    } catch {
+      // The API client already surfaces an error toast; keep a local fallback copy.
       try {
         const notifications = JSON.parse(window.localStorage.getItem('redcart_contact_notifications') || '[]')
         window.localStorage.setItem(
@@ -63,7 +62,7 @@ function ContactPage() {
           JSON.stringify([notification, ...notifications].slice(0, 20)),
         )
       } catch {
-        setError(submitError instanceof Error ? submitError.message : 'Message could not be sent.')
+        setError('Message could not be sent. Please try again later.')
         return
       }
     }
@@ -72,7 +71,9 @@ function ContactPage() {
       ...currentFormData,
       message: '',
     }))
-    setSuccessMessage(`Your message notification has been sent to ${supportEmail}. We will contact you within 24 hours.`)
+    const confirmation = `Your message has been sent to ${supportEmail}. We will contact you within 24 hours.`
+    toast.success('Message sent successfully.')
+    setSuccessMessage(confirmation)
   }
 
   return (
