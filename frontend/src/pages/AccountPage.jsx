@@ -1,8 +1,10 @@
 import React from 'react'
+import toast from 'react-hot-toast'
 import { Link } from 'react-router-dom'
 import AccountSidebar from '../components/AccountSidebar.jsx'
 import Footer from '../components/Footer.jsx'
 import Navbar from '../components/Navbar.jsx'
+import ProfileSummary from '../components/ProfileSummary.jsx'
 import { useAuth } from '../hooks/useAuth.jsx'
 
 const inputClassName = 'w-full bg-[#f5f5f5] px-4 py-3 text-sm text-black outline-none'
@@ -80,6 +82,7 @@ function AccountPage() {
       newPassword: '',
       confirmPassword: '',
     }))
+    toast.success('Profile updated successfully.')
     setMessage('Your profile changes have been saved.')
   }
 
@@ -103,6 +106,9 @@ function AccountPage() {
 
         <section className="mt-16 grid gap-10 lg:grid-cols-[220px,1fr]">
           <AccountSidebar />
+
+          <div className="space-y-8">
+            <ProfileSummary user={user} />
 
           <div className="border border-black/10 bg-white px-6 py-8 shadow-soft sm:px-10">
             <h1 className="text-xl font-medium text-brand">Edit Your Profile</h1>
@@ -234,6 +240,7 @@ function AccountPage() {
                 </button>
               </div>
             </form>
+          </div>
           </div>
         </section>
       </main>
