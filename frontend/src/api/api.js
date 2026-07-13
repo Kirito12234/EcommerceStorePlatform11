@@ -93,4 +93,16 @@ export const getProfile = () => api.get('/auth/profile').then((res) => res.data)
 export const updateProfile = (data) =>
   api.put('/auth/profile', data).then((res) => res.data)
 
+// ---------- Admin ----------
+export const getAdminStats = () => api.get('/admin/stats').then((res) => res.data)
+
+export const getAdminUsers = () => api.get('/admin/users').then((res) => res.data)
+
+export const deleteAdminUser = (id) => api.delete(`/admin/users/${id}`).then((res) => res.data)
+
+export const getAdminProducts = () => api.get('/admin/products').then((res) => res.data)
+
+export const deleteAdminProduct = (id) =>
+  api.delete(`/admin/products/${id}`).then((res) => res.data)
+
 export default api
