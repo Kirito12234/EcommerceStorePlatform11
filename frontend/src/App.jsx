@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import ScrollManager from './components/ScrollManager.jsx'
 import AccountPage from './pages/AccountPage.jsx'
+import AdminDashboardPage from './pages/AdminDashboardPage.jsx'
 import AddProductPage from './pages/AddProductPage.jsx'
 import AddProductFeaturesPage from './pages/AddProductFeaturesPage.jsx'
 import AboutPage from './pages/AboutPage.jsx'
@@ -96,6 +97,14 @@ function App() {
             </ProtectedRoute>
           }
           path="/manage-orders"
+        />
+        <Route
+          element={
+            <ProtectedRoute allowedRoles={['admin']} requestedAction="Admin Dashboard">
+              <AdminDashboardPage />
+            </ProtectedRoute>
+          }
+          path="/admin"
         />
         <Route
           element={
