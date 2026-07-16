@@ -3,6 +3,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx'
 import ScrollManager from './components/ScrollManager.jsx'
 import AccountPage from './pages/AccountPage.jsx'
 import AdminDashboardPage from './pages/AdminDashboardPage.jsx'
+import ManageUsersPage from './pages/ManageUsersPage.jsx'
 import AddProductPage from './pages/AddProductPage.jsx'
 import AddProductFeaturesPage from './pages/AddProductFeaturesPage.jsx'
 import AboutPage from './pages/AboutPage.jsx'
@@ -105,6 +106,14 @@ function App() {
             </ProtectedRoute>
           }
           path="/admin"
+        />
+        <Route
+          element={
+            <ProtectedRoute allowedRoles={['admin']} requestedAction="Manage Users">
+              <ManageUsersPage />
+            </ProtectedRoute>
+          }
+          path="/admin/users"
         />
         <Route
           element={
