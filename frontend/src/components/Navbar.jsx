@@ -30,6 +30,7 @@ const mobileLinkClassName = ({ isActive }) =>
 
 function Navbar() {
   const { isAuthenticated, isSeller, logout, user } = useAuth()
+  const isAdmin = user?.role === 'admin'
   const { cartCount, wishlistCount } = useCommerce()
   const navigate = useNavigate()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -255,6 +256,11 @@ function Navbar() {
               Sign Up
             </NavLink>
           ) : null}
+          {isAdmin ? (
+            <NavLink className={navLinkClassName} to="/admin">
+              Admin
+            </NavLink>
+          ) : null}
         </nav>
       </div>
 
@@ -288,6 +294,12 @@ function Navbar() {
                   Manage Orders
                 </NavLink>
               </>
+            ) : null}
+
+            {isAdmin ? (
+              <NavLink className={mobileLinkClassName} onClick={closeNav} to="/admin">
+                Admin
+              </NavLink>
             ) : null}
 
             {isAuthenticated ? (
