@@ -150,7 +150,7 @@ function Navbar() {
           <div className="flex items-center gap-3 sm:gap-4">
             <Link
               aria-label="Wishlist"
-              className="relative inline-flex h-8 w-8 items-center justify-center text-black transition hover:text-brand"
+              className="relative inline-flex h-11 w-11 items-center justify-center text-black transition hover:text-brand"
               state={wishlistNavigation.state}
               to={wishlistNavigation.to}
             >
@@ -163,7 +163,7 @@ function Navbar() {
             </Link>
             <Link
               aria-label="Cart"
-              className="relative inline-flex h-8 w-8 items-center justify-center text-black transition hover:text-brand"
+              className="relative inline-flex h-11 w-11 items-center justify-center text-black transition hover:text-brand"
               state={cartNavigation.state}
               to={cartNavigation.to}
             >
@@ -179,7 +179,7 @@ function Navbar() {
               <div className="relative" ref={menuRef}>
                 <button
                   aria-label="Account menu"
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white transition hover:bg-brand-dark"
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-brand text-white transition hover:bg-brand-dark"
                   onClick={() => setIsMenuOpen((currentState) => !currentState)}
                   type="button"
                 >
