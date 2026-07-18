@@ -1,4 +1,5 @@
 import React from 'react'
+import { Minus, Plus } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import Footer from '../components/Footer.jsx'
 import Navbar from '../components/Navbar.jsx'
@@ -52,15 +53,6 @@ function CartPage() {
     setCouponMessage(result.message)
   }
 
-  const handleUpdateCart = () => {
-    cartItems.forEach((item) => {
-      const nextQuantity = Number(draftQuantities[item.productSlug] ?? item.quantity)
-      updateCartQuantity(item.productSlug, nextQuantity)
-    })
-
-    setDraftQuantities({})
-  }
-
   const handleQuantityChange = async (item, value) => {
     setDraftQuantities((currentDrafts) => ({
       ...currentDrafts,
@@ -77,6 +69,11 @@ function CartPage() {
     }
   }
 
+  const handleStep = (item, delta) => {
+    const nextQuantity = Math.max(1, item.quantity + delta)
+    handleQuantityChange(item, String(nextQuantity))
+  }
+
   return (
     <div className="min-h-screen bg-white text-black">
       <Navbar />
@@ -91,67 +88,81 @@ function CartPage() {
 
         {cartItems.length ? (
           <>
-            <section className="mt-12 overflow-x-auto">
-              <div className="min-w-[760px]">
-                <div className="grid grid-cols-[2.1fr,1fr,1fr,1fr] gap-4 border border-black/10 px-6 py-5 text-sm font-medium">
-                  <p>Product</p>
-                  <p>Price</p>
-                  <p>Quantity</p>
-                  <p>Subtotal</p>
-                </div>
+            <section className="mt-12">
+              <div className="hidden grid-cols-[2.1fr,1fr,1fr,1fr] gap-4 border border-black/10 px-6 py-5 text-sm font-medium md:grid">
+                <p>Product</p>
+                <p>Price</p>
+                <p>Quantity</p>
+                <p>Subtotal</p>
+              </div>
 
-                <div className="mt-10 space-y-10">
-                  {displayedCartItems.map((item) => {
-                    const maxQuantity = Math.max(item.quantity, 10)
-
-                    return (
-                      <div
-                        className="grid grid-cols-[2.1fr,1fr,1fr,1fr] items-center gap-4 border border-black/10 px-6 py-6"
-                        key={item.productSlug}
-                      >
-                        <div className="flex items-center gap-4">
-                          <div className="flex h-14 w-14 items-center justify-center bg-[#f5f5f5]">
-                            <ProductVisual
-                              iconClassName={`h-8 w-8 ${item.accentClassName}`}
-                              imageClassName="max-h-12 max-w-full object-contain"
-                              placeholderClassName="flex h-8 w-8 items-center justify-center text-black/40"
-                              product={item}
-                              videoClassName="max-h-12 max-w-full object-contain"
-                            />
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium">{item.title}</p>
-                            <button
-                              className="mt-2 text-xs text-brand"
-                              onClick={() => removeFromCart(item.productSlug)}
-                              type="button"
-                            >
-                              Remove
-                            </button>
-                          </div>
+              <div className="mt-6 space-y-6 md:mt-10 md:space-y-10">
+                {displayedCartItems.map((item) => {
+                  return (
+                    <div
+                      className="flex flex-col gap-4 border border-black/10 px-4 py-5 md:grid md:grid-cols-[2.1fr,1fr,1fr,1fr] md:items-center md:gap-4 md:px-6 md:py-6"
+                      key={item.productSlug}
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-[#f5f5f5]">
+                          <ProductVisual
+                            iconClassName={`h-8 w-8 ${item.accentClassName}`}
+                            imageClassName="max-h-12 max-w-full object-contain"
+                            placeholderClassName="flex h-8 w-8 items-center justify-center text-black/40"
+                            product={item}
+                            videoClassName="max-h-12 max-w-full object-contain"
+                          />
                         </div>
-
-                        <p className="text-sm text-brand">{formatCurrency(item.price)}</p>
-
                         <div>
-                          <select
-                            className="w-[78px] border border-black/20 px-3 py-2 text-sm outline-none"
-                            onChange={(event) => handleQuantityChange(item, event.target.value)}
-                            value={draftQuantities[item.productSlug] ?? String(item.quantity)}
+                          <p className="text-sm font-medium">{item.title}</p>
+                          <button
+                            className="mt-2 inline-flex min-h-[44px] items-center text-xs text-brand md:min-h-0"
+                            onClick={() => removeFromCart(item.productSlug)}
+                            type="button"
                           >
-                            {Array.from({ length: maxQuantity }, (_, index) => index + 1).map((quantity) => (
-                              <option key={`${item.productSlug}-${quantity}`} value={String(quantity)}>
-                                {quantity.toString().padStart(2, '0')}
-                              </option>
-                            ))}
-                          </select>
+                            Remove
+                          </button>
                         </div>
-
-                        <p className="text-sm text-brand">{formatCurrency(item.subtotal)}</p>
                       </div>
-                    )
-                  })}
-                </div>
+
+                      <div className="flex items-center justify-between md:block">
+                        <span className="text-xs text-black/45 md:hidden">Price</span>
+                        <span className="text-sm text-brand">{formatCurrency(item.price)}</span>
+                      </div>
+
+                      <div className="flex items-center justify-between md:block">
+                        <span className="text-xs text-black/45 md:hidden">Quantity</span>
+                        <div className="flex w-fit items-center border border-black/20">
+                          <button
+                            aria-label={`Decrease quantity of ${item.title}`}
+                            className="flex h-11 w-11 items-center justify-center transition hover:bg-brand hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                            disabled={item.quantity <= 1}
+                            onClick={() => handleStep(item, -1)}
+                            type="button"
+                          >
+                            <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                          <span className="flex h-11 min-w-11 items-center justify-center border-x border-black/20 text-sm font-medium">
+                            {item.quantity}
+                          </span>
+                          <button
+                            aria-label={`Increase quantity of ${item.title}`}
+                            className="flex h-11 w-11 items-center justify-center bg-brand text-white transition hover:bg-brand-dark"
+                            onClick={() => handleStep(item, 1)}
+                            type="button"
+                          >
+                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between border-t border-black/10 pt-3 md:block md:border-0 md:pt-0">
+                        <span className="text-xs text-black/45 md:hidden">Subtotal</span>
+                        <span className="text-sm font-medium text-brand">{formatCurrency(item.subtotal)}</span>
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
             </section>
 
@@ -162,14 +173,6 @@ function CartPage() {
               >
                 Return To Shop
               </Link>
-
-              <button
-                className="inline-flex items-center justify-center border border-black/20 px-10 py-4 text-sm font-medium text-black transition hover:border-black"
-                onClick={handleUpdateCart}
-                type="button"
-              >
-                Update Cart
-              </button>
             </section>
 
             <section className="mt-20 grid gap-8 lg:grid-cols-[1fr,470px] lg:items-start">
@@ -292,12 +295,20 @@ function CartPage() {
             <p className="mt-4 text-sm text-black/60">
               Add products from the store, then come back here to update quantities and checkout.
             </p>
-            <Link
-              className="mt-8 inline-flex items-center justify-center bg-brand px-8 py-3 text-sm font-medium text-white transition hover:bg-brand-dark"
-              to="/shop"
-            >
-              Return To Shop
-            </Link>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+              <Link
+                className="inline-flex items-center justify-center bg-brand px-8 py-3 text-sm font-medium text-white transition hover:bg-brand-dark"
+                to="/"
+              >
+                Back to Home
+              </Link>
+              <Link
+                className="inline-flex items-center justify-center border border-black/20 px-8 py-3 text-sm font-medium text-black transition hover:border-black"
+                to="/shop"
+              >
+                Return To Shop
+              </Link>
+            </div>
           </section>
         )}
       </main>
