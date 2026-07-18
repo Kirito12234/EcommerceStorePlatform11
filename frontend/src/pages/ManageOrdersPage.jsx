@@ -51,6 +51,7 @@ function ManageOrdersPage() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [updatingId, setUpdatingId] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
 
   const loadOrders = useCallback(async () => {
     try {
@@ -124,6 +125,11 @@ function ManageOrdersPage() {
     return summary
   }, [orders])
 
+  const filteredOrders = useMemo(() => {
+    if (statusFilter === 'all') return orders
+    return orders.filter((order) => (labelToValue[order.status] || 'pending') === statusFilter)
+  }, [orders, statusFilter])
+
   return (
     <div className="min-h-screen bg-[#fafafa] text-black">
       <Navbar />
@@ -180,6 +186,23 @@ function ManageOrdersPage() {
           ))}
         </div>
 
+        <div className="mt-8 flex flex-wrap gap-2">
+          {[{ value: 'all', label: 'All' }, ...STATUS_OPTIONS].map((option) => (
+            <button
+              className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
+                statusFilter === option.value
+                  ? 'border-brand bg-brand text-white'
+                  : 'border-black/15 bg-white text-black hover:border-brand hover:text-brand'
+              }`}
+              key={option.value}
+              onClick={() => setStatusFilter(option.value)}
+              type="button"
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+
         {message ? (
           <div className="mt-6 border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
             {message}
@@ -194,9 +217,9 @@ function ManageOrdersPage() {
 
         {isLoading ? (
           <p className="mt-10 text-sm text-black/50">Loading orders...</p>
-        ) : orders.length ? (
+        ) : filteredOrders.length ? (
           <div className="mt-8 space-y-5">
-            {orders.map((order) => {
+            {filteredOrders.map((order) => {
               const statusValue = labelToValue[order.status] || 'pending'
               const customerName = order.userId?.name || order.billingDetails?.fullName || 'Customer'
               const customerEmail = order.userId?.email || ''
