@@ -1,4 +1,4 @@
-import { Eye, Heart, ShoppingCart, Trash2 } from 'lucide-react'
+import { Eye, Heart, ShoppingCart } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import Footer from '../components/Footer.jsx'
 import Navbar from '../components/Navbar.jsx'
@@ -17,12 +17,13 @@ function WishlistCard({ product, onPrimaryAction, onRemove }) {
         ) : null}
 
         <button
-          aria-label={`Remove ${product.title}`}
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white text-black transition hover:text-brand"
+          aria-label={`Remove ${product.title} from wishlist`}
+          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand transition hover:bg-brand hover:text-white"
           onClick={onRemove}
           type="button"
+          title="Remove from wishlist"
         >
-          <Trash2 className="h-4 w-4" aria-hidden="true" />
+          <Heart className="h-4 w-4" fill="currentColor" aria-hidden="true" />
         </button>
 
         <div className="flex h-36 items-center justify-center">
@@ -165,7 +166,7 @@ function WishlistPage() {
           </div>
 
           {wishlistProducts.length ? (
-            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-10 grid grid-cols-2 gap-6 lg:grid-cols-4">
               {wishlistProducts.map((product) => (
                 <WishlistCard
                   key={product.productSlug}
@@ -180,8 +181,8 @@ function WishlistPage() {
             </div>
           ) : (
             <div className="mt-10 border border-black/10 bg-[#faf7f4] px-6 py-14 text-center">
-              <Heart className="mx-auto h-10 w-10 text-brand" aria-hidden="true" />
-              <h2 className="mt-4 text-2xl font-semibold">Your wishlist is empty</h2>
+              <Heart className="mx-auto h-10 w-10 text-black/30" aria-hidden="true" />
+              <h2 className="mt-4 text-2xl font-semibold">No items in wishlist</h2>
               <p className="mt-3 text-sm text-black/60">
                 Save products here and move them into the cart any time.
               </p>
