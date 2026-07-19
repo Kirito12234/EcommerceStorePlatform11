@@ -99,8 +99,8 @@ function ProductCard({
   }
 
   return (
-    <div className="group">
-      <div className="relative bg-[#f5f5f5] px-5 pb-0 pt-4">
+    <div className="group rounded-xl bg-white p-2 transition-shadow duration-300 hover:shadow-panel">
+      <div className="relative rounded-sm bg-[#f5f5f5] px-5 pb-0 pt-4 transition-shadow duration-300 group-hover:shadow-panel">
         {sale ? (
           <span className="absolute left-3 top-3 inline-flex rounded bg-brand px-2 py-1 text-[10px] font-medium text-white">
             -{sale}%
@@ -162,7 +162,7 @@ function ProductCard({
         </Link>
 
         <button
-          className="mt-4 block bg-black py-2 text-center text-xs font-medium text-white transition hover:bg-brand"
+          className="mt-4 block w-full bg-brand py-2 text-center text-xs font-medium text-white transition hover:bg-brand-dark"
           onClick={() =>
             handleProtectedProductAction({
               actionLabel: requestedAction,
@@ -176,7 +176,7 @@ function ProductCard({
         </button>
       </div>
 
-      <div className="pt-4">
+      <div className="px-2 pt-4">
         <Link
           className="text-sm font-medium text-black transition hover:text-brand"
           state={productNavigation.state}
