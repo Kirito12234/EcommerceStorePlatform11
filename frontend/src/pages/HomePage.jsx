@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react'
 import {
   Armchair,
   ArrowRight,
@@ -13,6 +14,7 @@ import {
   LaptopMinimal,
   Monitor,
   PackageCheck,
+  Search,
   ShieldCheck,
   Shirt,
   ShoppingBag,
@@ -247,9 +249,50 @@ const services = [
   },
 ]
 
+const filterCategories = ['All', 'Electronics', 'Fashion', 'Home', 'Sports']
+
+// Keyword sets used to loosely match products to a category button.
+const categoryKeywords = {
+  Electronics: [
+    'electronic', 'phone', 'computer', 'laptop', 'camera', 'gaming', 'game',
+    'headphone', 'monitor', 'gamepad', 'keyboard', 'speaker', 'watch', 'cooler', 'cpu',
+  ],
+  Fashion: ['fashion', 'coat', 'jacket', 'bag', 'boot', 'cleat', 'shirt', 'clothing', 'apparel', 'shoe', 'satin'],
+  Home: ['home', 'chair', 'furniture', 'lifestyle', 'bookshelf', 'kitchen', 'decor'],
+  Sports: ['sport', 'soccer', 'outdoor', 'fitness', 'ball'],
+}
+
+const matchesCategory = (product, category) => {
+  if (category === 'All') return true
+  const keywords = categoryKeywords[category] || [category.toLowerCase()]
+  const haystack = `${product.category || ''} ${product.title || ''} ${(product.tags || []).join(' ')}`.toLowerCase()
+  return keywords.some((keyword) => haystack.includes(keyword))
+}
+
 function HomePage() {
   const { isAuthenticated } = useAuth()
   const { catalogProducts } = useCommerce()
+
+  const [searchTerm, setSearchTerm] = useState('')
+  const [activeCategory, setActiveCategory] = useState('All')
+  const [sortOption, setSortOption] = useState('newest')
+
+  // Client-side search + category filter + sort over the fetched products array.
+  const filteredProducts = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase()
+    const list = catalogProducts.filter((product) => {
+      const matchesSearch = !term || (product.title || '').toLowerCase().includes(term)
+      return matchesSearch && matchesCategory(product, activeCategory)
+    })
+
+    const sorted = [...list]
+    if (sortOption === 'price_asc') sorted.sort((a, b) => (a.price || 0) - (b.price || 0))
+    else if (sortOption === 'price_desc') sorted.sort((a, b) => (b.price || 0) - (a.price || 0))
+    else sorted.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+
+    return sorted
+  }, [catalogProducts, searchTerm, activeCategory, sortOption])
+
   const productsBySlug = new Map(catalogProducts.map((product) => [product.productSlug, product]))
   const mergeProductLists = (...lists) => {
     const products = lists.flat().filter(Boolean)
@@ -411,6 +454,75 @@ function HomePage() {
               </div>
             </div>
           </div>
+        </section>
+
+        <section className="pt-20">
+          <div className="flex items-center gap-4">
+            <span className="inline-block h-10 w-5 bg-brand" />
+            <p className="text-sm font-semibold text-brand">Browse</p>
+          </div>
+
+          <div className="mt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <h2 className="text-3xl font-semibold">Search Our Products</h2>
+            <div className="flex w-full items-center gap-3 border border-black/15 bg-white px-4 py-3 lg:max-w-[360px]">
+              <Search className="h-4 w-4 text-black/50" aria-hidden="true" />
+              <input
+                aria-label="Search products by name"
+                className="w-full bg-transparent text-sm text-black outline-none placeholder:text-black/40"
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="Search products by name..."
+                type="text"
+                value={searchTerm}
+              />
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap gap-3">
+              {filterCategories.map((category) => (
+                <button
+                  className={`rounded-full border px-5 py-2 text-sm font-medium transition ${
+                    activeCategory === category
+                      ? 'border-brand bg-brand text-white'
+                      : 'border-black/15 bg-white text-black hover:border-brand hover:text-brand'
+                  }`}
+                  key={category}
+                  onClick={() => setActiveCategory(category)}
+                  type="button"
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+
+            <label className="flex items-center gap-2 text-sm text-black/60">
+              <span>Sort by</span>
+              <select
+                className="border border-black/15 bg-white px-4 py-2 text-sm text-black outline-none transition focus:border-brand"
+                onChange={(event) => setSortOption(event.target.value)}
+                value={sortOption}
+              >
+                <option value="newest">Newest</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+              </select>
+            </label>
+          </div>
+
+          {filteredProducts.length ? (
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {filteredProducts.map((product) => (
+                <ProductCard key={product.productSlug} {...product} />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-10 border border-black/10 bg-[#faf7f4] px-6 py-16 text-center">
+              <h3 className="text-2xl font-semibold">No products found</h3>
+              <p className="mt-3 text-sm text-black/60">
+                Try a different search term or category.
+              </p>
+            </div>
+          )}
         </section>
 
         <section className="pt-24">
