@@ -1,5 +1,5 @@
 import React from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import Footer from '../components/Footer.jsx'
 import Navbar from '../components/Navbar.jsx'
 import ProductVisual from '../components/ProductVisual.jsx'
@@ -11,7 +11,6 @@ const inputClassName =
   'w-full bg-[#f5f5f5] px-4 py-4 text-sm text-black outline-none placeholder:text-black/35'
 
 function CheckoutPage() {
-  const navigate = useNavigate()
   const { saveBillingDetails, user } = useAuth()
   const { appliedCoupon, applyCoupon, cartItems, discount, placeOrder, shipping, subtotal, total } =
     useCommerce()
@@ -79,11 +78,11 @@ function CheckoutPage() {
       return
     }
 
+    // Cart is cleared inside placeOrder on success; show the on-page confirmation.
     setCompletedOrder(result.order)
-    navigate('/cart', {
-      replace: true,
-      state: { placedOrderId: result.order.id },
-    })
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
   }
 
   const handleApplyCoupon = () => {
@@ -139,7 +138,7 @@ function CheckoutPage() {
 
               <div className="mt-12 grid gap-8">
                 <label className="block">
-                  <span className="mb-2 block text-sm text-black/60">First Name*</span>
+                  <span className="mb-2 block text-sm text-black/60">Full Name*</span>
                   <input
                     className={inputClassName}
                     name="firstName"
