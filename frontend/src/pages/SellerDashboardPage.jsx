@@ -1,30 +1,70 @@
 import { ArrowRight, ListChecks, PackagePlus, ShoppingBag, Store, Trash2, Wallet } from 'lucide-react'
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
 import { Link } from 'react-router-dom'
 import Footer from '../components/Footer.jsx'
 import Navbar from '../components/Navbar.jsx'
 import ProductVisual from '../components/ProductVisual.jsx'
+import { deleteProduct, getSellerProducts } from '../api/api.js'
 import { useAuth } from '../hooks/useAuth.jsx'
 import { useCommerce } from '../hooks/useCommerce.jsx'
 import { formatCurrency, formatDate } from '../utils/formatters.js'
 
 function SellerDashboardPage() {
   const { user } = useAuth()
-  const { activeOrders, deleteProduct, sellerProducts } = useCommerce()
+  const { activeOrders } = useCommerce()
+  const sellerId = user?.id ?? user?._id
+  const [sellerProducts, setSellerProducts] = useState([])
   const [productToDelete, setProductToDelete] = useState(null)
   const [deleteMessage, setDeleteMessage] = useState('')
   const [isDeleting, setIsDeleting] = useState(false)
+
+  // Fetch this seller's products from GET /api/products?seller={id}.
+  const loadProducts = useCallback(async () => {
+    if (!sellerId) return
+    try {
+      const data = await getSellerProducts(sellerId)
+      setSellerProducts(Array.isArray(data) ? data : [])
+    } catch {
+      setSellerProducts([])
+    }
+  }, [sellerId])
+
+  useEffect(() => {
+    let isMounted = true
+
+    const run = async () => {
+      if (!sellerId) return
+      try {
+        const data = await getSellerProducts(sellerId)
+        if (isMounted) setSellerProducts(Array.isArray(data) ? data : [])
+      } catch {
+        if (isMounted) setSellerProducts([])
+      }
+    }
+
+    run()
+
+    return () => {
+      isMounted = false
+    }
+  }, [sellerId])
 
   const handleDeleteProduct = async () => {
     if (!productToDelete) return
 
     setIsDeleting(true)
     setDeleteMessage('')
-    const result = await deleteProduct(productToDelete.productSlug)
-    setIsDeleting(false)
-    setDeleteMessage(result.message)
-
-    if (result.success) setProductToDelete(null)
+    try {
+      await deleteProduct(productToDelete.id)
+      toast.success('Product deleted.')
+      setProductToDelete(null)
+      await loadProducts()
+    } catch {
+      setDeleteMessage('Could not delete the product. Please try again.')
+    } finally {
+      setIsDeleting(false)
+    }
   }
 
   const totalInventoryValue = sellerProducts.reduce(
