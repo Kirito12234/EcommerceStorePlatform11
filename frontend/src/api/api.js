@@ -76,6 +76,10 @@ export const getMyOrders = () =>
 export const updateOrderStatus = (id, status) =>
   api.put(`/orders/${id}/status`, { status }).then((res) => res.data)
 
+// Seller's own products: GET /api/products?seller={id}
+export const getSellerProducts = (sellerId) =>
+  api.get('/products', { params: { seller: sellerId }, skipErrorToast: true }).then((res) => res.data)
+
 // ---------- Reviews & Ratings ----------
 export const getProductReviews = (productId) =>
   api.get(`/reviews/${productId}`, { skipErrorToast: true }).then((res) => res.data)

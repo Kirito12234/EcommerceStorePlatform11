@@ -1,9 +1,8 @@
 export function formatCurrency(value = 0) {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
+  const amount = new Intl.NumberFormat('en-US', {
     maximumFractionDigits: 2,
-  }).format(value)
+  }).format(Number(value) || 0)
+  return `Rs ${amount}`
 }
 
 export function formatDate(value) {
